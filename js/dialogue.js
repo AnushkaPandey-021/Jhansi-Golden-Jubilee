@@ -22,67 +22,139 @@ let isDragging = false;
 let readMessages = {};
 let messagesRead = 0;
 
-// Mask and layout constants
-const MASK_X = 205;
-const MASK_Y = 445;
-const MASK_WIDTH = 405;
-const MASK_HEIGHT = 192;
+// =======================================
+// DIALOGUE LAYOUT
+// =======================================
+
+let MASK_X;
+let MASK_Y;
+
+let MASK_WIDTH;
+let MASK_HEIGHT;
+
 const TEXT_PADDING_X = 8;
 const TEXT_PADDING_Y = -4;
-
 
 // =======================================
 // CREATE DIALOGUE
 // =======================================
 
-function createDialogue(scene) {
+function createDialogue(scene)
+{
+    const cam = scene.cameras.main;
+
+    // ----------------------------
+    // Responsive dialogue layout
+    // ----------------------------
+
+    const dialogScale = cam.width < 500 ? 0.50 : 0.60;
+
+    const dialogX = cam.centerX;
+    const dialogY = cam.height - 130;
+
+    // Original dialogue image size
+    const dialogWidth = 630 * dialogScale;
+    const dialogHeight = 280 * dialogScale;
+
+    MASK_WIDTH = dialogWidth * 0.64;
+    MASK_HEIGHT = dialogHeight * 0.69;
+
+    MASK_X = dialogX - (MASK_WIDTH / 2) + 6;
+    MASK_Y = dialogY - (MASK_HEIGHT / 2) + 18;
+    // ----------------------------
     // Dark overlay
+    // ----------------------------
+
     dialogueOverlay = scene.add.rectangle(
-        scene.cameras.main.width / 2,
-        scene.cameras.main.height / 2,
-        scene.cameras.main.width,
-        scene.cameras.main.height,
+        cam.centerX,
+        cam.centerY,
+        cam.width,
+        cam.height,
         0x000000,
         0.55
-    ).setScrollFactor(0).setDepth(9998).setVisible(false);
+    )
+    .setScrollFactor(0)
+    .setDepth(9998)
+    .setVisible(false);
 
-    // Dialogue background image
-    dialogueBackground = scene.add.image(400, 470, "dialogueBox")
-        .setScale(0.60)
+    // ----------------------------
+    // Dialogue box
+    // ----------------------------
+
+    dialogueBackground = scene.add.image(
+        dialogX,
+        dialogY,
+        "dialogueBox"
+    )
+    .setScale(dialogScale)
+    .setScrollFactor(0)
+    .setDepth(10000)
+    .setVisible(false)
+    .setInteractive();
+
+    // ----------------------------
+    // Speaker name
+    // ----------------------------
+
+    dialogueTitle = scene.add.text(
+        dialogX - (dialogWidth * 0.29),
+        dialogY - (dialogHeight * 0.34),
+        "",
+        {
+            fontFamily: "Arial",
+            fontSize: "20px",
+            fontStyle: "bold",
+            color: "#ad027a"
+        }
+    )
+    .setScrollFactor(0)
+    .setDepth(10001)
+    .setVisible(false);
+
+    // ----------------------------
+    // Message container
+    // ----------------------------
+
+    messageContainer = scene.add.container(
+        MASK_X,
+        MASK_Y
+    );
+
+    messageContainer
         .setScrollFactor(0)
-        .setDepth(10000)
-        .setVisible(false)
-        .setInteractive();
+        .setDepth(10001)
+        .setVisible(false);
 
-    // Title (speaker name)
-    dialogueTitle = scene.add.text(215, 412, "", {
-        fontFamily: "Arial",
-        fontSize: "20px",
-        fontStyle: "bold",
-        color: "#ad027a"
-    }).setScrollFactor(0).setDepth(10001).setVisible(false);
+    dialogueText = scene.add.text(
+        TEXT_PADDING_X,
+        TEXT_PADDING_Y,
+        "",
+        {
+            fontFamily: "Verdana",
+            fontSize: "15px",
+            color: "#3f2b2b",
+            lineSpacing: 5,
+            wordWrap:
+            {
+                width: MASK_WIDTH - (TEXT_PADDING_X * 2),
+                useAdvancedWrap: true
+            }
+        }
+    );
 
-    // Container anchored at mask top-left
-    messageContainer = scene.add.container(MASK_X, MASK_Y);
-    messageContainer.setScrollFactor(0).setDepth(10001).setVisible(false);
+    dialogueText.setOrigin(0,0);
 
-    // Dialogue text inside container
-    dialogueText = scene.add.text(TEXT_PADDING_X, TEXT_PADDING_Y, "", {
-        fontFamily: "Verdana",
-        fontSize: "15px",
-        color: "#3f2b2b",
-        lineSpacing: 5,
-        wordWrap: { width: MASK_WIDTH - (TEXT_PADDING_X * 2), useAdvancedWrap: true }
-    });
-    dialogueText.setOrigin(0, 0);
     messageContainer.add(dialogueText);
 
-    // Mask (white area)
+    // ----------------------------
+    // Text mask
+    // ----------------------------
+
     const graphics = scene.add.graphics();
 
-    graphics.setScrollFactor(0);
-
-    graphics.setDepth(9999);
+    graphics
+        .setScrollFactor(0)
+        .setDepth(9999);
 
     graphics.fillStyle(0xffffff);
 
@@ -99,41 +171,77 @@ function createDialogue(scene) {
 
     graphics.visible = false;
 
-    // Close zone (adjust to match your art)
-    dialogueCloseZone = scene.add.zone(580, 385, 100, 40)
-        .setScrollFactor(0)
-        .setDepth(10002)
-        .setInteractive({ useHandCursor: true })
-        .setVisible(false);
+    // ----------------------------
+    // Close button area
+    // ----------------------------
 
-    dialogueCloseZone.on("pointerdown", () => { closeDialogue(); });
+    dialogueCloseZone = scene.add.zone(
+        dialogX + (dialogWidth * 0.26),
+        dialogY - (dialogHeight * 0.48),
+        100,
+        45
+    )
+    .setScrollFactor(0)
+    .setDepth(10002)
+    .setInteractive({ useHandCursor:true })
+    .setVisible(false);
 
-    // Pointer drag scrolling
-    dialogueBackground.on("pointerdown", (pointer) => {
-        if (!dialogueOpen) return;
+    dialogueCloseZone.on("pointerdown", closeDialogue);
+
+    // ----------------------------
+    // Drag scrolling
+    // ----------------------------
+
+    dialogueBackground.on("pointerdown",(pointer)=>
+    {
+        if(!dialogueOpen) return;
+
         isDragging = true;
         touchStartY = pointer.y;
     });
 
-    scene.input.on("pointerup", () => { isDragging = false; });
+    scene.input.on("pointerup",()=>
+    {
+        isDragging = false;
+    });
 
-    dialogueBackground.on("pointermove", (pointer) => {
-        if (!dialogueOpen || !isDragging || !pointer.isDown) return;
+    dialogueBackground.on("pointermove",(pointer)=>
+    {
+        if(!dialogueOpen || !isDragging || !pointer.isDown)
+            return;
 
         const deltaY = pointer.y - touchStartY;
+
         touchStartY = pointer.y;
 
         scrollOffset += deltaY;
-        scrollOffset = Phaser.Math.Clamp(scrollOffset, -maxScroll, 0);
+
+        scrollOffset = Phaser.Math.Clamp(
+            scrollOffset,
+            -maxScroll,
+            0
+        );
+
         dialogueText.y = scrollOffset;
     });
 
-    // Mouse wheel scrolling
-    scene.input.on("wheel", (pointer, gameObjects, deltaX, deltaY) => {
-        if (!dialogueOpen || !messageContainer.visible) return;
+    // ----------------------------
+    // Mouse wheel
+    // ----------------------------
+
+    scene.input.on("wheel",(pointer,gameObjects,deltaX,deltaY)=>
+    {
+        if(!dialogueOpen || !messageContainer.visible)
+            return;
 
         scrollOffset -= deltaY * 0.5;
-        scrollOffset = Phaser.Math.Clamp(scrollOffset, -maxScroll, 0);
+
+        scrollOffset = Phaser.Math.Clamp(
+            scrollOffset,
+            -maxScroll,
+            0
+        );
+
         dialogueText.y = scrollOffset;
     });
 }
@@ -142,57 +250,65 @@ function createDialogue(scene) {
 // OPEN DIALOGUE
 // =======================================
 
-function openDialogue(name) {
+function openDialogue(name)
+{
     dialogueOpen = true;
 
+    // Show UI
     dialogueOverlay.setVisible(true);
     dialogueBackground.setVisible(true);
 
     dialogueTitle.setText(name);
     dialogueTitle.setVisible(true);
 
-    // ----------------------------
-    // Reset everything EVERY time
-    // ----------------------------
-
+    // Reset container position
     messageContainer.setPosition(
         MASK_X,
         MASK_Y
     );
 
-    dialogueText.setPosition(
-        TEXT_PADDING_X,
-        0
-    );
-
-    scrollOffset = 0;
-
-    dialogueText.setY(0);
-
-    messageContainer.setScrollFactor(0);
-
-    dialogueText.setScrollFactor(0);
-
     messageContainer.setVisible(true);
 
-    const fullMessage = messages[name] || "(No message set)";
+    // Reset text position
+    scrollOffset = 0;
+
+    dialogueText.setPosition(
+        TEXT_PADDING_X,
+        TEXT_PADDING_Y
+    );
+
+    dialogueText.setY(TEXT_PADDING_Y);
+
+    // Load message
+    const fullMessage =
+        messages[name] || "(No message set)";
+
     dialogueText.setText(fullMessage);
 
     dialogueText.updateText();
 
+    // Calculate scroll amount
     const EXTRA_BOTTOM_PADDING = 57;
+
     maxScroll = Math.max(
         0,
-        dialogueText.height - MASK_HEIGHT + EXTRA_BOTTOM_PADDING
+        dialogueText.height -
+        MASK_HEIGHT +
+        EXTRA_BOTTOM_PADDING
     );
 
     dialogueCloseZone.setVisible(true);
 
-    // Count unique messages
-    if (!readMessages[name]) {
+    // Track unique messages
+    if (!readMessages[name])
+    {
         readMessages[name] = true;
         messagesRead++;
-        console.log("Messages Read:", messagesRead);
+
+        console.log(
+            "Messages Read:",
+            messagesRead
+        );
     }
 }
 
