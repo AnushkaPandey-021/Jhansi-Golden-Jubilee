@@ -1,9 +1,17 @@
-body {
+html,
+body{
+    margin:0;
+    padding:0;
 
-    margin: 0;
+    width:100%;
+    height:100%;
 
-    background: #1d1d1d;
+    overflow:hidden;
 
-    overflow: hidden;
+    background:black;
+}
 
+canvas{
+    display:block;
+    margin:auto;
 }

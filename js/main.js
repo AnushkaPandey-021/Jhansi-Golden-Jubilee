@@ -4,17 +4,34 @@
 
 const config = {
     type: Phaser.AUTO,
-    width: 800,
-    height: 600,
+
+    parent: "game",
+
     backgroundColor: "#8ED6FF",
+
     pixelArt: true,
-    physics: {
+
+    scale:
+    {
+        mode: Phaser.Scale.RESIZE,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+
+        width: 800,
+        height: 600
+    },
+
+    physics:
+    {
         default: "arcade",
-        arcade: {
+
+        arcade:
+        {
             debug: false
         }
     },
-    scene: {
+
+    scene:
+    {
         preload,
         create,
         update
@@ -27,6 +44,11 @@ const game = new Phaser.Game(config);
 // GLOBAL VARIABLES
 // =======================================
 
+let joystick;
+let joystickData = {
+    x: 0,
+    y: 0
+};
 let player;
 let Anushka;
 let Devanshu;
@@ -230,6 +252,20 @@ function create() {
     player.setCollideWorldBounds(true);
     player.setDepth(1000);
 
+    // Jhansi name tag
+    player.nameTag = this.add.text(
+        player.x,
+        player.y - 70, // above head
+        "Jhansi",
+        {
+            fontFamily: "Pixelify Sans",
+            fontSize: 30,
+            color: "#ffccff",          // soft pink or any color you like
+            backgroundColor: "#524e4ecc", // semi-opaque rounded background
+            padding: { left: 8, right: 8, top: 4, bottom: 4 }
+        }
+    ).setOrigin(0.5);
+
     // =======================
     // NPCs
     // =======================
@@ -249,25 +285,6 @@ function create() {
     Gayatri = this.physics.add.staticSprite(500, 250, "Gayatri", 26);
     Gayatri.setScale(1.5);
     Gayatri.setDepth(1000);
-    const gayatriName = this.add.text(
-        Gayatri.x,
-        Gayatri.y + 42,
-        "Gayatri",
-        {
-            fontFamily: "Arial",
-            fontSize: "14px",
-            color: "#ffffff",
-            backgroundColor: "#00000088",
-            padding: {
-                left: 4,
-                right: 4,
-                top: 2,
-                bottom: 2
-            }
-        }
-    );
-
-    gayatriName.setOrigin(0.5);
 
     Minal = this.physics.add.staticSprite(727, 248, "Minal", 26);
     Minal.setScale(1.5);
@@ -297,11 +314,113 @@ function create() {
     Sharmila.setScale(1.5);
     Sharmila.setDepth(1000);
 
+
+function addNameTag(scene, npc, name, color) {
+    return scene.add.text(
+        npc.x,
+        npc.y - 60,
+        name,
+        {
+            fontFamily: "Pixelify Sans",
+            fontSize: 30,
+            color: color,
+            backgroundColor: "#524e4e89", // light semi-transparent white
+            padding: { left: 8, right: 8, top: 4, bottom: 4 }
+        }
+    ).setOrigin(0.5);
+}
+
+
+
+// Apply to remaining NPCs
+addNameTag(this, Anushka, "Anushka", "#ff33cc");   // magenta
+addNameTag(this, Devanshu, "Devanshu", "#33ccff"); // sky blue
+addNameTag(this, Rohan, "Rohan", "#66ff33");       // lime green
+addNameTag(this, Gayatri, "Gayatri", "#ffcc00");   // gold
+addNameTag(this, Minal, "Minal", "#cc00ff");       // violet
+addNameTag(this, Vatsala, "Vatsala", "#ff66ff");   // pink
+addNameTag(this, Shalmali, "Shalmali", "#00ff00"); // green
+addNameTag(this, Nita, "Nita", "#ffff00");         // yellow
+addNameTag(this, Varsha, "Varsha", "#ff0000");     // red
+addNameTag(this, Aarti, "Aarti", "#00ccff");       // cyan
+addNameTag(this, Sharmila, "Sharmila", "#ff9900"); // orange
+
+
+    // =======================================
+    // MOBILE TAP SUPPORT
+    // =======================================
+
+    Gayatri.setInteractive();
+
+    Gayatri.on("pointerdown", () => {
+        openDialogue("Gayatri");
+    });
+
+    Minal.setInteractive();
+
+    Minal.on("pointerdown", () => {
+        openDialogue("Minal");
+    });
+
+    Vatsala.setInteractive();
+
+    Vatsala.on("pointerdown", () => {
+        openDialogue("Vatsala");
+    });
+
+    Shalmali.setInteractive();
+
+    Shalmali.on("pointerdown", () => {
+        openDialogue("Shalmali");
+    });
+
+    Nita.setInteractive();
+
+    Nita.on("pointerdown", () => {
+        openDialogue("Nita");
+    });
+
+    Varsha.setInteractive();
+
+    Varsha.on("pointerdown", () => {
+        openDialogue("Varsha");
+    });
+
+    Aarti.setInteractive();
+
+    Aarti.on("pointerdown", () => {
+        openDialogue("Aarti");
+    });
+
+    Sharmila.setInteractive();
+
+    Sharmila.on("pointerdown", () => {
+        openDialogue("Sharmila");
+    });
+
+    Anushka.setInteractive();
+
+    Anushka.on("pointerdown", () => {
+        openDialogue("Anushka");
+    });
+
+    Devanshu.setInteractive();
+
+    Devanshu.on("pointerdown", () => {
+        openDialogue("Devanshu");
+    });
+
+    Rohan.setInteractive();
+
+    Rohan.on("pointerdown", () => {
+        openDialogue("Rohan");
+    });
+
+
     // =======================
     // Collisions (enable later)
     // =======================
-    if (map.getLayer("Collision"))
-    {
+    if (map.getLayer("Collision")) {
         collisionLayer = map.createLayer(
             "Collision",
             allTilesets,
@@ -330,6 +449,34 @@ function create() {
 
     // Create dialogue UI
     createDialogue(this);
+    
+    joystick = nipplejs.create({
+
+        zone: document.getElementById("game"),
+
+        mode: "dynamic",
+
+        color: "white",
+
+        fadeTime: 0,
+
+        restOpacity: 0,
+
+        size: 120
+    });
+
+    joystick.on("move", (evt, data) => {
+        if (dialogueOpen) return; // ignore joystick while dialogue is open
+        joystickData.x = data.vector.x;
+        joystickData.y = -data.vector.y;
+    });
+
+    joystick.on("end", () => {
+        if (dialogueOpen) return;
+        joystickData.x = 0;
+        joystickData.y = 0;
+    });
+
 
 
     // Animations
@@ -367,123 +514,117 @@ function create() {
     this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
 
+    // Background Music
     bgMusic = this.sound.add("bgMusic", {
-        volume: 0.35,
+        volume: 1,
         loop: true
     });
 
-    this.input.once("pointerdown", () =>
-    {
+    // Try to start immediately (works on desktop)
+    this.sound.context.resume().then(() => {
         bgMusic.play();
     });
+
+    // Fallback for mobile (if autoplay is blocked)
+    this.input.once("pointerdown", async () => {
+        if (!bgMusic.isPlaying) {
+            await this.sound.context.resume();
+            bgMusic.play();
+        }
+    });
+
+
 }
 
 // =======================================
 // UPDATE FUNCTION
 // =======================================
-
 function update() {
-
     const speed = 180;
 
-    // ==========================
-    // If dialogue is open
-    // ==========================
+    if (player.nameTag) {
+        player.nameTag.setPosition(player.x, player.y - 70);
+    }
+
+
+    // Dialogue open: freeze player
     if (dialogueOpen) {
         player.setVelocity(0);
 
-        // Press E again to close
+        // Desktop fallback: press E to close
         if (Phaser.Input.Keyboard.JustDown(interactKey)) {
             closeDialogue();
         }
-
         return;
     }
 
-    // ==========================
-    // Player Movement
-    // ==========================
+    // Player movement (joystick first)
     player.setVelocity(0);
 
-    if (cursors.left.isDown) {
-        player.setVelocityX(-speed);
-        player.anims.play("walk-left", true);
-    }
-    else if (cursors.right.isDown) {
-        player.setVelocityX(speed);
-        player.anims.play("walk-right", true);
-    }
-    else if (cursors.up.isDown) {
-        player.setVelocityY(-speed);
-        player.anims.play("walk-up", true);
-    }
-    else if (cursors.down.isDown) {
-        player.setVelocityY(speed);
-        player.anims.play("walk-down", true);
-    }
-    else {
-        player.anims.stop();
+    if (Math.abs(joystickData.x) > 0.1 || Math.abs(joystickData.y) > 0.1) {
+        player.setVelocity(joystickData.x * speed, joystickData.y * speed);
+
+        if (Math.abs(joystickData.x) > Math.abs(joystickData.y)) {
+            if (joystickData.x > 0) player.anims.play("walk-right", true);
+            else player.anims.play("walk-left", true);
+        } else {
+            if (joystickData.y > 0) player.anims.play("walk-down", true);
+            else player.anims.play("walk-up", true);
+        }
     }
 
-    // ==========================
-    // NPC Interaction
-    // ==========================
 
-    if (Phaser.Input.Keyboard.JustDown(interactKey)) {
-
-        if (Phaser.Math.Distance.Between(player.x, player.y, Gayatri.x, Gayatri.y) < 80)
-            openDialogue("Gayatri");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Minal.x, Minal.y) < 80)
-            openDialogue("Minal");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Vatsala.x, Vatsala.y) < 80)
-            openDialogue("Vatsala");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Shalmali.x, Shalmali.y) < 80)
-            openDialogue("Shalmali");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Nita.x, Nita.y) < 80)
-            openDialogue("Nita");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Varsha.x, Varsha.y) < 80)
-            openDialogue("Varsha");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Aarti.x, Aarti.y) < 80)
-            openDialogue("Aarti");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Sharmila.x, Sharmila.y) < 80)
-            openDialogue("Sharmila");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Anushka.x, Anushka.y) < 80)
-            openDialogue("Anushka");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Devanshu.x, Devanshu.y) < 80)
-            openDialogue("Devanshu");
-
-        else if (Phaser.Math.Distance.Between(player.x, player.y, Rohan.x, Rohan.y) < 80)
-            openDialogue("Rohan");
-
-    }
-
-    // ==========================================
-    // Dynamic Depth Sorting (RPG Style)
-    // ==========================================
-
+    // Dynamic depth sorting
     player.setDepth(player.y);
-
     Anushka.setDepth(Anushka.y);
     Devanshu.setDepth(Devanshu.y);
     Rohan.setDepth(Rohan.y);
-
     Gayatri.setDepth(Gayatri.y);
     Minal.setDepth(Minal.y);
     Vatsala.setDepth(Vatsala.y);
     Shalmali.setDepth(Shalmali.y);
-
     Nita.setDepth(Nita.y);
     Varsha.setDepth(Varsha.y);
     Aarti.setDepth(Aarti.y);
     Sharmila.setDepth(Sharmila.y);
 
+
+    // Mobile NPC interaction labels
+    checkNPCInteraction(this, Gayatri, "Gayatri");
+    checkNPCInteraction(this, Minal, "Minal");
+    checkNPCInteraction(this, Vatsala, "Vatsala");
+    checkNPCInteraction(this, Shalmali, "Shalmali");
+    checkNPCInteraction(this, Nita, "Nita");
+    checkNPCInteraction(this, Varsha, "Varsha");
+    checkNPCInteraction(this, Aarti, "Aarti");
+    checkNPCInteraction(this, Sharmila, "Sharmila");
+    checkNPCInteraction(this, Anushka, "Anushka");
+    checkNPCInteraction(this, Devanshu, "Devanshu");
+    checkNPCInteraction(this, Rohan, "Rohan");
+
+
+}
+
+function checkNPCInteraction(scene, npc, name) {
+    const distance = Phaser.Math.Distance.Between(player.x, player.y, npc.x, npc.y);
+    if (distance < 80) {
+        if (!npc.interactText) {
+            npc.interactText = scene.add.text(npc.x, npc.y - 50, "Interact", {
+                fontFamily: "Arial",
+                fontSize: "14px",
+                color: "#ffffff",
+                backgroundColor: "#00000088",
+                padding: { left: 4, right: 4, top: 2, bottom: 2 }
+            }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+            npc.interactText.on("pointerdown", () => {
+                openDialogue(name);
+            });
+        }
+    } else {
+        if (npc.interactText) {
+            npc.interactText.destroy();
+            npc.interactText = null;
+        }
+    }
 }
