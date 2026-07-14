@@ -520,17 +520,27 @@ addNameTag(this, Sharmila, "Sharmila", "#ff9900"); // orange
         loop: true
     });
 
-    // Try to start immediately (works on desktop)
-    this.sound.context.resume().then(() => {
+    // Both paths below can end up resolving off the same user gesture on
+    // mobile (context.resume() from the first stays pending until the
+    // user's first tap, same tap the pointerdown fallback fires on), so
+    // bgMusic.isPlaying isn't a safe guard — it can lag behind play().
+    // This flag is set synchronously, before either await/then can hand
+    // control back to the other path, so only one of them ever starts it.
+    let bgMusicStarted = false;
+
+    const startBgMusic = () => {
+        if (bgMusicStarted) return;
+        bgMusicStarted = true;
         bgMusic.play();
-    });
+    };
+
+    // Try to start immediately (works on desktop)
+    this.sound.context.resume().then(startBgMusic);
 
     // Fallback for mobile (if autoplay is blocked)
     this.input.once("pointerdown", async () => {
-        if (!bgMusic.isPlaying) {
-            await this.sound.context.resume();
-            bgMusic.play();
-        }
+        await this.sound.context.resume();
+        startBgMusic();
     });
 
 
