@@ -8,12 +8,11 @@ This little garden was made especially for you.
 I hope every flower, every path and every smile here reminds you of how much you are loved.
 Love you always. ❤️`,
 
-Devanshu: `Happy 50th Birthday Mum!
-Thank you for everything you've done for us. Wishing you endless happiness, good health and beautiful memories. We love you very much! ❤️`,
+Devanshu: `Congratulations on opening up Level 50!! ✨️✨️✨️✨️✨️
+Happy 50th Birthday! We started on a real basketball court, and now we are pixelated characters in a game made by our genius daughter.
+My love for you has officially leveled up. Thank you for 50 amazing years of being the ultimate teammate!`,
 
-Rohan: `Happy Birthday!
-Hope today brings laughter, love and lots of cake.
-Have an amazing Golden Jubilee! ❤️`,
+Rohan: `Happy 50th Birthday, Mom❤️. I'm so grateful to be your son. Wishing you a lifetime of happiness, health, and love. I love you. ❤️`,
 
 Aarti: `Happy 50th Birthday to an incredible friend JHAN….SI!
 Fifty is such a wonderful milestone, and I can’t think of anyone who wears it better than you. Your genuine heart and straightforward nature are just a few of the many reasons I’m so grateful to have you in my life. You have a rare gift of being truthful without being hurtful, supportive without being judgmental, and caring in ways that make people feel truly seen and valued.
